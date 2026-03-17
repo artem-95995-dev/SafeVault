@@ -1,0 +1,1172 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SafeVault - Безопасное хранилище паролей</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Inter', sans-serif;
+        }
+
+        :root {
+            --primary: #667eea;
+            --secondary: #764ba2;
+            --gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --dark: #1a1a2e;
+            --light: #f8fafc;
+            --text: #334155;
+            --success: #2ecc71;
+            --warning: #f39c12;
+            --danger: #e74c3c;
+        }
+
+        body {
+            background: var(--light);
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        /* Кнопка "Наверх" */
+        #backToTop {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 50px;
+            height: 50px;
+            background: var(--gradient);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.5rem;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+            z-index: 1000;
+            transition: all 0.3s;
+        }
+
+        #backToTop:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.6);
+        }
+
+        /* Кнопка админа */
+        #adminBtn {
+            position: fixed;
+            bottom: 30px;
+            left: 30px;
+            width: 40px;
+            height: 40px;
+            background: var(--dark);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.2rem;
+            opacity: 0.5;
+            z-index: 1000;
+            transition: all 0.3s;
+        }
+
+        #adminBtn:hover {
+            opacity: 1;
+            transform: scale(1.1);
+        }
+
+        /* Навигация */
+        .navbar {
+            background: var(--dark);
+            padding: 1rem 5%;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .logo {
+            color: white;
+            font-size: 1.5rem;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            transition: opacity 0.3s;
+        }
+
+        .logo:hover {
+            opacity: 0.8;
+        }
+
+        .logo i {
+            color: var(--primary);
+            font-size: 2rem;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 30px;
+        }
+
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: var(--primary);
+        }
+
+        .download-btn {
+            background: var(--gradient);
+            color: white;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 25px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.3s;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .download-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        /* Главный экран */
+        .hero {
+            padding: 120px 5% 80px;
+            background: var(--dark);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 50px;
+        }
+
+        .hero-content {
+            flex: 1;
+            min-width: 300px;
+        }
+
+        .hero-content h1 {
+            font-size: 3rem;
+            margin-bottom: 20px;
+            background: var(--gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero-content p {
+            font-size: 1.2rem;
+            margin-bottom: 30px;
+            color: #cbd5e1;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .btn-primary {
+            background: var(--gradient);
+            color: white;
+            border: none;
+            padding: 15px 35px;
+            border-radius: 30px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: white;
+            border: 2px solid var(--primary);
+            padding: 15px 35px;
+            border-radius: 30px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-secondary:hover {
+            background: var(--primary);
+            transform: translateY(-3px);
+        }
+
+        /* Особенности */
+        .features {
+            padding: 80px 5%;
+            text-align: center;
+        }
+
+        .features h2 {
+            font-size: 2.5rem;
+            margin-bottom: 50px;
+            color: var(--dark);
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .feature-card {
+            background: white;
+            padding: 40px 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            transition: all 0.3s;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(102, 126, 234, 0.2);
+        }
+
+        .feature-card i {
+            font-size: 3rem;
+            background: var(--gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 20px;
+        }
+
+        .feature-card h3 {
+            font-size: 1.3rem;
+            margin-bottom: 15px;
+            color: var(--dark);
+        }
+
+        .feature-card p {
+            color: var(--text);
+        }
+
+        /* Генератор паролей */
+        .generator {
+            padding: 60px 5%;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e9ecf5 100%);
+            text-align: center;
+        }
+
+        .generator h2 {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            color: var(--dark);
+        }
+
+        .generator-box {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .generator-display {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .generator-display input {
+            flex: 1;
+            padding: 15px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-family: monospace;
+        }
+
+        .generator-display button {
+            padding: 15px 25px;
+            background: var(--gradient);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+
+        .generator-display button:hover {
+            transform: scale(1.05);
+        }
+
+        .generator-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+            text-align: left;
+        }
+
+        .generator-options label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+        }
+
+        .generator-options input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--primary);
+        }
+
+        .generator-options input[type="number"] {
+            width: 70px;
+            padding: 5px;
+            border: 1px solid #e2e8f0;
+            border-radius: 5px;
+        }
+
+        .generator-btn {
+            background: var(--gradient);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            width: 100%;
+            transition: transform 0.3s;
+        }
+
+        .generator-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        /* Скриншоты */
+        .screenshots {
+            padding: 80px 5%;
+            text-align: center;
+        }
+
+        .screenshots h2 {
+            font-size: 2.5rem;
+            margin-bottom: 50px;
+            color: var(--dark);
+        }
+
+        .screenshot-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .screenshot-item {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            position: relative;
+        }
+
+        .screenshot-item img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .screenshot-item p {
+            padding: 15px;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        /* Админ-панель */
+        .admin-panel {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+            z-index: 2000;
+            width: 90%;
+            max-width: 500px;
+        }
+
+        .admin-panel.active {
+            display: block;
+        }
+
+        .admin-panel h2 {
+            margin-bottom: 20px;
+            color: var(--dark);
+        }
+
+        .admin-panel input,
+        .admin-panel textarea {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+        }
+
+        .admin-panel button {
+            background: var(--gradient);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            margin: 5px;
+        }
+
+        .admin-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1999;
+        }
+
+        .admin-overlay.active {
+            display: block;
+        }
+
+        /* Скачивание */
+        .download {
+            padding: 80px 5%;
+            text-align: center;
+            background: var(--dark);
+            color: white;
+        }
+
+        .download h2 {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+        }
+
+        .download p {
+            font-size: 1.2rem;
+            margin-bottom: 40px;
+            color: #cbd5e1;
+        }
+
+        .download-card {
+            background: rgba(255,255,255,0.1);
+            padding: 30px;
+            border-radius: 20px;
+            max-width: 400px;
+            margin: 0 auto;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .download-card i {
+            font-size: 3rem;
+            color: var(--primary);
+            margin-bottom: 15px;
+        }
+
+        .download-card h3 {
+            margin-bottom: 10px;
+        }
+
+        .download-link {
+            background: var(--gradient);
+            color: white;
+            text-decoration: none;
+            padding: 15px 30px;
+            border-radius: 30px;
+            display: inline-block;
+            font-weight: 600;
+            margin-top: 20px;
+            transition: transform 0.3s;
+        }
+
+        .download-link:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        /* FAQ */
+        .faq {
+            padding: 80px 5%;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .faq h2 {
+            font-size: 2.5rem;
+            text-align: center;
+            margin-bottom: 50px;
+            color: var(--dark);
+        }
+
+        .faq-item {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            cursor: pointer;
+        }
+
+        .faq-question {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .faq-answer {
+            display: none;
+            padding-top: 15px;
+            color: var(--text);
+            border-top: 1px solid #e2e8f0;
+            margin-top: 15px;
+        }
+
+        .faq-item.active .faq-answer {
+            display: block;
+        }
+
+        .faq-item.active .fa-chevron-down {
+            transform: rotate(180deg);
+        }
+
+        /* Контакты */
+        .contact {
+            padding: 60px 5%;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e9ecf5 100%);
+            text-align: center;
+        }
+
+        .contact h2 {
+            font-size: 2.5rem;
+            margin-bottom: 30px;
+            color: var(--dark);
+        }
+
+        .contact-links {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            flex-wrap: wrap;
+        }
+
+        .contact-link {
+            color: var(--dark);
+            text-decoration: none;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: color 0.3s;
+        }
+
+        .contact-link:hover {
+            color: var(--primary);
+        }
+
+        /* Подвал */
+        .footer {
+            background: var(--dark);
+            color: white;
+            padding: 40px 5%;
+            text-align: center;
+        }
+
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .footer-links {
+            margin: 20px 0;
+        }
+
+        .footer-links a {
+            color: #94a3b8;
+            text-decoration: none;
+            margin: 0 15px;
+            transition: color 0.3s;
+        }
+
+        .footer-links a:hover {
+            color: var(--primary);
+        }
+
+        /* Адаптивность */
+        @media (max-width: 768px) {
+            .navbar {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .nav-links {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            
+            .hero-content h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Кнопка "Наверх" -->
+    <button id="backToTop" onclick="scrollToTop()">
+        <i class="fas fa-arrow-up"></i>
+    </button>
+
+    <!-- Кнопка админа -->
+    <button id="adminBtn" onclick="toggleAdminPanel()">
+        <i class="fas fa-cog"></i>
+    </button>
+
+    <!-- Навигация -->
+    <nav class="navbar">
+        <div class="logo" onclick="scrollToTop()">
+            <i class="fas fa-shield-halded"></i>
+            <span>SafeVault</span>
+        </div>
+        <div class="nav-links">
+            <a href="#features">Возможности</a>
+            <a href="#generator">Генератор</a>
+            <a href="#screenshots">Скриншоты</a>
+            <a href="#download">Скачать</a>
+            <a href="#faq">FAQ</a>
+            <a href="#contact">Контакты</a>
+        </div>
+        <a href="#download" class="download-btn">
+            <i class="fas fa-download"></i> Скачать
+        </a>
+    </nav>
+
+    <!-- Главный экран -->
+    <section class="hero">
+        <div class="hero-content">
+            <h1>SafeVault</h1>
+            <h1>Безопасное хранилище паролей</h1>
+            <p>Храните все свои пароли в одном зашифрованном месте. Генерируйте сложные пароли, проверяйте утечки.</p>
+            <div class="hero-buttons">
+                <a href="#download" class="btn-primary">
+                    <i class="fas fa-download"></i> Скачать бесплатно
+                </a>
+                <a href="#features" class="btn-secondary">
+                    <i class="fas fa-play"></i> Узнать больше
+                </a>
+            </div>
+            <div style="margin-top: 30px; color: #94a3b8;">
+                <i class="fas fa-check-circle" style="color: #2ecc71;"></i> Версия 1.0
+                <i class="fas fa-check-circle" style="color: #2ecc71; margin-left: 20px;"></i> Windows 10/11
+                <i class="fas fa-check-circle" style="color: #2ecc71; margin-left: 20px;"></i> Бесплатно
+            </div>
+        </div>
+        <div class="hero-image">
+            <img src="https://via.placeholder.com/600x400/667eea/ffffff?text=SafeVault+App" alt="SafeVault">
+        </div>
+    </section>
+
+    <!-- Особенности -->
+    <section id="features" class="features">
+        <h2>Возможности SafeVault</h2>
+        <div class="features-grid">
+            <div class="feature-card">
+                <i class="fas fa-lock"></i>
+                <h3>Мастер-пароль</h3>
+                <p>Один главный пароль защищает все ваши данные.</p>
+            </div>
+            <div class="feature-card">
+                <i class="fas fa-key"></i>
+                <h3>Генератор паролей</h3>
+                <p>Создавайте сложные уникальные пароли.</p>
+            </div>
+            <div class="feature-card">
+                <i class="fas fa-shield-alt"></i>
+                <h3>Проверка утечек</h3>
+                <p>Узнайте, не скомпрометированы ли ваши пароли.</p>
+            </div>
+            <div class="feature-card">
+                <i class="fas fa-folder"></i>
+                <h3>Категории</h3>
+                <p>Организуйте пароли по категориям.</p>
+            </div>
+            <div class="feature-card">
+                <i class="fas fa-file-excel"></i>
+                <h3>Экспорт в CSV</h3>
+                <p>Выгружайте пароли в Excel.</p>
+            </div>
+            <div class="feature-card">
+                <i class="fas fa-moon"></i>
+                <h3>Тёмная тема</h3>
+                <p>Комфортная работа в любое время.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Генератор паролей -->
+    <section id="generator" class="generator">
+        <h2>Генератор паролей</h2>
+        <div class="generator-box">
+            <div class="generator-display">
+                <input type="text" id="passwordOutput" readonly placeholder="Нажмите сгенерировать">
+                <button onclick="copyPassword()" title="Копировать">
+                    <i class="fas fa-copy"></i>
+                </button>
+            </div>
+            <div class="generator-options">
+                <label>
+                    <input type="number" id="passwordLength" min="4" max="64" value="16">
+                    Длина
+                </label>
+                <label>
+                    <input type="checkbox" id="useUppercase" checked>
+                    A-Z
+                </label>
+                <label>
+                    <input type="checkbox" id="useLowercase" checked>
+                    a-z
+                </label>
+                <label>
+                    <input type="checkbox" id="useNumbers" checked>
+                    0-9
+                </label>
+                <label>
+                    <input type="checkbox" id="useSymbols" checked>
+                    !@#$
+                </label>
+            </div>
+            <button class="generator-btn" onclick="generatePassword()">
+                <i class="fas fa-sync-alt"></i> Сгенерировать
+            </button>
+        </div>
+    </section>
+
+    <!-- Скриншоты (с админ-управлением) -->
+    <section id="screenshots" class="screenshots">
+        <h2>Скриншоты</h2>
+        <div class="screenshot-grid" id="screenshotGrid">
+            <!-- Скриншоты будут загружаться сюда -->
+        </div>
+    </section>
+
+    <!-- Скачивание -->
+    <section id="download" class="download">
+        <h2>Скачать SafeVault</h2>
+        <p>Бесплатно. Только для Windows.</p>
+        <div class="download-card">
+            <i class="fab fa-windows"></i>
+            <h3>Windows 10/11</h3>
+            <p>Версия 1.0 (64-bit) | 75 MB</p>
+            <a href="#" class="download-link" id="downloadWindowsLink" onclick="downloadFile('windows')">
+                <i class="fas fa-download"></i> Скачать установщик
+            </a>
+            <p style="margin-top: 15px; font-size: 0.9rem; color: #94a3b8;">
+                SHA-256: a1b2c3d4e5f6...
+            </p>
+        </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq" class="faq">
+        <h2>Часто задаваемые вопросы</h2>
+        
+        <div class="faq-item" onclick="toggleFaq(this)">
+            <div class="faq-question">
+                <span>🔒 Как защищены мои данные?</span>
+                <i class="fas fa-chevron-down"></i>
+            </div>
+            <div class="faq-answer">
+                Все данные шифруются локально. Мастер-пароль никогда не передаётся.
+            </div>
+        </div>
+
+        <div class="faq-item" onclick="toggleFaq(this)">
+            <div class="faq-question">
+                <span>💻 Версия только для Windows?</span>
+                <i class="fas fa-chevron-down"></i>
+            </div>
+            <div class="faq-answer">
+                Да, пока только для Windows 10/11. Версии для Mac и Linux в разработке.
+            </div>
+        </div>
+
+        <div class="faq-item" onclick="toggleFaq(this)">
+            <div class="faq-question">
+                <span>💰 Сколько стоит?</span>
+                <i class="fas fa-chevron-down"></i>
+            </div>
+            <div class="faq-answer">
+                SafeVault полностью бесплатен! Навсегда.
+            </div>
+        </div>
+
+        <div class="faq-item" onclick="toggleFaq(this)">
+            <div class="faq-question">
+                <span>📱 Будет версия для телефонов?</span>
+                <i class="fas fa-chevron-down"></i>
+            </div>
+            <div class="faq-answer">
+            В разработке! Следите за обновлениями.
+            </div>
+        </div>
+    </section>
+
+    <!-- Контакты -->
+    <section id="contact" class="contact">
+        <h2>Свяжитесь с нами</h2>
+        <div class="contact-links">
+            <a href="mailto:support@safevault.app" class="contact-link">
+                <i class="fas fa-envelope"></i> support@safevault.app
+            </a>
+            <a href="#" class="contact-link">
+                <i class="fab fa-github"></i> GitHub
+            </a>
+        </div>
+    </section>
+
+    <!-- Подвал -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="logo" onclick="scrollToTop()">
+                <i class="fas fa-shield-halded"></i>
+                <span>SafeVault</span>
+            </div>
+            <div class="footer-links">
+                <a href="#features">Возможности</a>
+                <a href="#generator">Генератор</a>
+                <a href="#download">Скачать</a>
+                <a href="#faq">FAQ</a>
+            </div>
+            <div class="copyright">
+                © 2025 SafeVault. Все права защищены.
+            </div>
+        </div>
+    </footer>
+
+<!-- Админ-панель с паролем -->
+<div class="admin-overlay" id="adminOverlay" onclick="closeAdminPanel()"></div>
+<div class="admin-panel" id="adminPanel">
+    <div id="adminLogin" style="display: block;">
+        <h2><i class="fas fa-lock"></i> Вход для администратора</h2>
+        <input type="password" id="adminPassword" placeholder="Введите пароль" style="width: 100%; padding: 12px; margin: 10px 0; border: 2px solid #e2e8f0; border-radius: 8px;">
+        <button onclick="checkAdminPassword()" style="background: var(--gradient); color: white; border: none; padding: 12px 20px; border-radius: 8px; cursor: pointer; width: 100%;">
+            <i class="fas fa-sign-in-alt"></i> Войти
+        </button>
+    </div>
+    
+    <div id="adminControls" style="display: none;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <h2><i class="fas fa-cog"></i> Панель администратора</h2>
+            <button onclick="logoutAdmin()" style="background: #94a3b8; color: white; border: none; padding: 8px 15px; border-radius: 5px; cursor: pointer;">
+                <i class="fas fa-sign-out-alt"></i> Выйти
+            </button>
+        </div>
+        
+        <h3>Управление загрузками</h3>
+        <input type="text" id="downloadUrl" placeholder="URL для скачивания (прямая ссылка)" style="width: 100%; padding: 12px; margin: 5px 0; border: 2px solid #e2e8f0; border-radius: 8px;">
+        <input type="text" id="downloadVersion" placeholder="Версия (например, 1.0.1)" style="width: 100%; padding: 12px; margin: 5px 0; border: 2px solid #e2e8f0; border-radius: 8px;">
+        <button onclick="updateDownloadLink()" style="background: var(--gradient); color: white; border: none; padding: 12px; border-radius: 8px; cursor: pointer; width: 100%; margin: 5px 0;">
+            <i class="fas fa-save"></i> Обновить ссылку
+        </button>
+        
+        <h3 style="margin-top: 20px;">Добавить скриншот</h3>
+        <input type="url" id="screenshotUrl" placeholder="URL картинки" style="width: 100%; padding: 12px; margin: 5px 0; border: 2px solid #e2e8f0; border-radius: 8px;">
+        <input type="text" id="screenshotTitle" placeholder="Название" style="width: 100%; padding: 12px; margin: 5px 0; border: 2px solid #e2e8f0; border-radius: 8px;">
+        <button onclick="addScreenshot()" style="background: var(--gradient); color: white; border: none; padding: 12px; border-radius: 8px; cursor: pointer; width: 100%; margin: 5px 0;">
+            <i class="fas fa-plus-circle"></i> Добавить скриншот
+        </button>
+        
+        <h3 style="margin-top: 20px;">Хранилище</h3>
+        <button onclick="clearAdminData()" style="background: #e74c3c; color: white; border: none; padding: 12px; border-radius: 8px; cursor: pointer; width: 100%; margin: 5px 0;">
+            <i class="fas fa-trash"></i> Очистить всё
+        </button>
+    </div>
+</div>
+    <script>
+        // ==================== ЗАГРУЗКА ДАННЫХ ====================
+        let screenshots = JSON.parse(localStorage.getItem('screenshots')) || [
+            { url: 'https://via.placeholder.com/400x250/667eea/ffffff?text=Главный+экран', title: 'Главный экран' },
+            { url: 'https://via.placeholder.com/400x250/764ba2/ffffff?text=Пароли', title: 'Управление паролями' },
+            { url: 'https://via.placeholder.com/400x250/2ecc71/ffffff?text=Генератор', title: 'Генератор паролей' },
+            { url: 'https://via.placeholder.com/400x250/f39c12/ffffff?text=Настройки', title: 'Настройки' }
+        ];
+
+        let downloadInfo = JSON.parse(localStorage.getItem('downloadInfo')) || {
+            url: '#',
+            version: '1.0.0'
+        };
+
+        // ==================== ОТОБРАЖЕНИЕ ====================
+        function renderScreenshots() {
+            const grid = document.getElementById('screenshotGrid');
+            grid.innerHTML = '';
+            screenshots.forEach((s, index) => {
+                grid.innerHTML += `
+                    <div class="screenshot-item">
+                        <img src="${s.url}" alt="${s.title}" onerror="this.src='https://via.placeholder.com/400x250/cccccc/ffffff?text=Ошибка+загрузки'">
+                        <p>${s.title}</p>
+                        ${document.getElementById('adminPanel').classList.contains('active') ? 
+                            `<button onclick="deleteScreenshot(${index})" style="position: absolute; top: 10px; right: 10px; background: var(--danger); color: white; border: none; border-radius: 5px; padding: 5px 10px;">✕</button>` : ''}
+                    </div>
+                `;
+            });
+        }
+
+        function updateDownloadButton() {
+            const link = document.getElementById('downloadWindowsLink');
+            link.href = downloadInfo.url;
+            link.innerHTML = `<i class="fas fa-download"></i> Скачать SafeVault ${downloadInfo.version}`;
+        }
+
+        // ==================== ГЕНЕРАТОР ПАРОЛЕЙ ====================
+        function generatePassword() {
+            const length = document.getElementById('passwordLength').value;
+            const useUppercase = document.getElementById('useUppercase').checked;
+            const useLowercase = document.getElementById('useLowercase').checked;
+            const useNumbers = document.getElementById('useNumbers').checked;
+            const useSymbols = document.getElementById('useSymbols').checked;
+
+            let chars = '';
+            if (useUppercase) chars += 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+            if (useLowercase) chars += 'abcdefghijklmnopqrstuvwxyz';
+            if (useNumbers) chars += '0123456789';
+            if (useSymbols) chars += '!@#$%^&*()_+-=[]{}|;:,.<>?';
+
+            if (chars === '') {
+                alert('Выберите хотя бы один тип символов');
+                return;
+            }
+
+            let password = '';
+            for (let i = 0; i < length; i++) {
+                password += chars[Math.floor(Math.random() * chars.length)];
+            }
+
+            document.getElementById('passwordOutput').value = password;
+        }
+
+        function copyPassword() {
+            const password = document.getElementById('passwordOutput').value;
+            if (password) {
+                navigator.clipboard.writeText(password);
+                alert('Пароль скопирован!');
+            }
+        }
+
+        // ==================== НАВИГАЦИЯ ====================
+        window.onscroll = function() {
+            const btn = document.getElementById('backToTop');
+            if (document.body.scrollTop > 200 || document.documentElement.scrollTop > 200) {
+                btn.style.display = 'flex';
+            } else {
+                btn.style.display = 'none';
+            }
+        };
+
+        function scrollToTop() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // ==================== FAQ ====================
+        function toggleFaq(element) {
+            element.classList.toggle('active');
+        }
+
+        // ==================== АДМИН-ПАНЕЛЬ ====================
+        function toggleAdminPanel() {
+            const panel = document.getElementById('adminPanel');
+            const overlay = document.getElementById('adminOverlay');
+            panel.classList.toggle('active');
+            overlay.classList.toggle('active');
+            renderScreenshots(); // Обновляем для отображения кнопок удаления
+        }
+
+        function addScreenshot() {
+            const url = document.getElementById('screenshotUrl').value;
+            const title = document.getElementById('screenshotTitle').value;
+            
+            if (!url || !title) {
+                alert('Заполните все поля');
+                return;
+            }
+
+            screenshots.push({ url, title });
+            localStorage.setItem('screenshots', JSON.stringify(screenshots));
+            
+            document.getElementById('screenshotUrl').value = '';
+            document.getElementById('screenshotTitle').value = '';
+            renderScreenshots();
+            alert('Скриншот добавлен!');
+        }
+
+        function deleteScreenshot(index) {
+            screenshots.splice(index, 1);
+            localStorage.setItem('screenshots', JSON.stringify(screenshots));
+            renderScreenshots();
+        }
+
+        function updateDownloadLink() {
+            const url = document.getElementById('downloadUrl').value;
+            const version = document.getElementById('downloadVersion').value;
+            
+            if (url && version) {
+                downloadInfo = { url, version };
+                localStorage.setItem('downloadInfo', JSON.stringify(downloadInfo));
+                updateDownloadButton();
+                alert('Ссылка обновлена!');
+            }
+        }
+
+        function clearAdminData() {
+            if (confirm('Очистить все данные?')) {
+                localStorage.clear();
+                screenshots = [];
+                downloadInfo = { url: '#', version: '1.0.0' };
+                renderScreenshots();
+                updateDownloadButton();
+            }
+        }
+
+        function downloadFile(type) {
+            if (type === 'windows') {
+                if (downloadInfo.url && downloadInfo.url !== '#') {
+                    window.location.href = downloadInfo.url;
+                } else {
+                    alert('Файл временно недоступен');
+                }
+            }
+        }
+
+        // ==================== ИНИЦИАЛИЗАЦИЯ ====================
+        document.addEventListener('DOMContentLoaded', () => {
+            renderScreenshots();
+            updateDownloadButton();
+        });
+  // ==================== АДМИН-ПАНЕЛЬ С ПАРОЛЕМ ====================
+const ADMIN_PASSWORD = 'admin123'; // Пароль админа
+
+function toggleAdminPanel() {
+    const overlay = document.getElementById('adminOverlay');
+    const panel = document.getElementById('adminPanel');
+    overlay.classList.toggle('active');
+    panel.classList.toggle('active');
+    
+    // Сбрасываем на экран входа при открытии
+    if (panel.classList.contains('active')) {
+        document.getElementById('adminLogin').style.display = 'block';
+        document.getElementById('adminControls').style.display = 'none';
+        document.getElementById('adminPassword').value = '';
+    }
+}
+
+function closeAdminPanel() {
+    document.getElementById('adminOverlay').classList.remove('active');
+    document.getElementById('adminPanel').classList.remove('active');
+}
+
+function checkAdminPassword() {
+    const password = document.getElementById('adminPassword').value;
+    
+    if (password === ADMIN_PASSWORD) {
+        // Правильный пароль
+        document.getElementById('adminLogin').style.display = 'none';
+        document.getElementById('adminControls').style.display = 'block';
+        
+        // Загружаем текущие данные в поля
+        document.getElementById('downloadUrl').value = downloadInfo.url === '#' ? '' : downloadInfo.url;
+        document.getElementById('downloadVersion').value = downloadInfo.version;
+    } else {
+        alert('❌ Неверный пароль!');
+        document.getElementById('adminPassword').value = '';
+    }
+}
+
+function logoutAdmin() {
+    document.getElementById('adminLogin').style.display = 'block';
+    document.getElementById('adminControls').style.display = 'none';
+    document.getElementById('adminPassword').value = '';
+}
+
+// Обновляем функцию renderScreenshots для показа кнопок удаления только админу
+const originalRenderScreenshots = renderScreenshots;
+renderScreenshots = function() {
+    const grid = document.getElementById('screenshotGrid');
+    grid.innerHTML = '';
+    screenshots.forEach((s, index) => {
+        const isAdmin = document.getElementById('adminControls').style.display === 'block';
+        grid.innerHTML += `
+            <div class="screenshot-item">
+                <img src="${s.url}" alt="${s.title}" onerror="this.src='https://via.placeholder.com/400x250/cccccc/ffffff?text=Ошибка+загрузки'">
+                <p>${s.title}</p>
+                ${isAdmin ? 
+                    `<button onclick="deleteScreenshot(${index})" style="position: absolute; top: 10px; right: 10px; background: var(--danger); color: white; border: none; border-radius: 5px; padding: 5px 10px; cursor: pointer;">✕</button>` : ''}
+            </div>
+        `;
+    });
+};
+
+// Обновляем addScreenshot для вызова render
+const originalAddScreenshot = addScreenshot;
+addScreenshot = function() {
+    const url = document.getElementById('screenshotUrl').value;
+    const title = document.getElementById('screenshotTitle').value;
+    
+    if (!url || !title) {
+        alert('Заполните все поля');
+        return;
+    }
+
+    screenshots.push({ url, title });
+    localStorage.setItem('screenshots', JSON.stringify(screenshots));
+    
+    document.getElementById('screenshotUrl').value = '';
+    document.getElementById('screenshotTitle').value = '';
+    renderScreenshots();
+    alert('✅ Скриншот добавлен!');
+};  
+</script>
+</body>
+</html>
